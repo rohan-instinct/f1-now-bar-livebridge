@@ -1,0 +1,80 @@
+name: Build F1 LiveBridge APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.1.0-f1lb. Empty = build only, no release."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply patch.tgz if present (committed back to main)
+        run: |
+          L=$(ls | grep 'chunk-[0-9]*\.txt$' | sed -E 's/^(.*chunk-([0-9]+)\.txt)$/\2 \1/' | sort -n | cut -d' ' -f2 || true)
+          if [ -n "$L" ]; then
+            cat $L | base64 -d | tar xz
+            rm -f $L
+            git config user.name "rohan-instinct"
+            git config user.email "rohaninstinct@users.noreply.github.com"
+            git add -A
+            git commit -m "Apply F1 fork changes" || true
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Signing config
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > android/f1lb.jks
+          {
+            echo "storePassword=$KEY_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=f1lb"
+            echo "storeFile=f1lb.jks"
+          } > android/key.properties
+
+      - run: flutter build apk --release
+
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp build/app/outputs/flutter-apk/app-release.apk out/f1-now-bar-livebridge.apk
+          git archive --format=tar.gz --prefix=f1-now-bar-livebridge-source/ -o out/f1-now-bar-livebridge-source.tar.gz HEAD
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/f1-now-bar-livebridge.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: out/
+
+      - name: Release
+        if: ${{ inputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" out/* --target "$(git rev-parse HEAD)" --title "${{ inputs.tag }}" --notes "F1 Now Bar with LiveBridge built in. Based on LiveBridge by appsfolder (GPL-3.0-or-later). Source is attached and in this repo. Not verified on a device yet."
