@@ -36,7 +36,7 @@ class _SettingsUpdateScreenState extends State<SettingsUpdateScreen>
   static const String _projectDownloadPageUrl =
       'https://appsfolder.github.io/livebridge/';
   static const String _latestReleaseApiUrl =
-      'https://api.github.com/repos/appsfolder/livebridge/releases/latest';
+      'https://api.github.com/repos/rohan-instinct/f1-now-bar-livebridge/releases/latest';
 
   bool _updateChecksEnabled = true;
   bool _updateAvailable = false;

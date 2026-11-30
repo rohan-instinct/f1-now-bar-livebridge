@@ -74,7 +74,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
                     reconcileSources(snapshots)
                     refreshPolicy.retain(snapshots.mapTo(mutableSetOf()) { it.key })
                     for (sbn in snapshots) {
-                        if (sbn.packageName == packageName) continue
+                        if (sbn.packageName == packageName && !F1Source.isSource(sbn)) continue
                         if (!refreshPolicy.needsRefresh(
                                 sbn.key, sbn.postTime, SystemClock.elapsedRealtime(),
                                 LiveUpdateNotifier.needsPeriodicRefresh(sbn.notification)
@@ -148,7 +148,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
-        if (sbn.packageName == packageName) {
+        if (sbn.packageName == packageName && !F1Source.isSource(sbn)) {
             return
         }
         processingHandler.post {
@@ -163,7 +163,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
         sbn ?: return
         processingHandler.post {
             if (destroyed) return@post
-            if (sbn.packageName == packageName) {
+            if (sbn.packageName == packageName && !F1Source.isSource(sbn)) {
                 LiveUpdateNotifier.handleMirroredRemoved(applicationContext, sbn)
                 return@post
             }

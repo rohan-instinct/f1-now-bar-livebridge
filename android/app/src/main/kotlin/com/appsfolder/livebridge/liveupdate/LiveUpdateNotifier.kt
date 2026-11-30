@@ -1633,7 +1633,7 @@ object LiveUpdateNotifier {
         sbn: StatusBarNotification
     ): Boolean {
         val packageNameLower = sbn.packageName.lowercase(Locale.ROOT)
-        if (appPackageName.isNotEmpty() && sbn.packageName == appPackageName) {
+        if (appPackageName.isNotEmpty() && sbn.packageName == appPackageName && !F1Source.isSource(sbn)) {
             return false
         }
         val source = sbn.notification

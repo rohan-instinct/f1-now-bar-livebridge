@@ -12,7 +12,7 @@
     />
 
     <application
-        android:label="LiveBridge"
+        android:label="F1 Now Bar (LiveBridge)"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:roundIcon="@mipmap/launcher_icon"
@@ -33,11 +33,27 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"
             />
+        </activity>
+        <activity
+            android:name="dev.instinct.f1nowbar.F1Activity"
+            android:exported="true"
+            android:label="F1 Now Bar (LiveBridge)"
+            android:launchMode="singleTop"
+            android:taskAffinity="">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service
+            android:name="dev.instinct.f1nowbar.ReplayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows a replayed race status in an ongoing notification"
+            />
+        </service>
         <service
             android:name=".liveupdate.LiveUpdateNotificationListenerService"
             android:exported="false"

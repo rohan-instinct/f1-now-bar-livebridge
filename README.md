@@ -127,3 +127,13 @@ APK builds or other binaries.
 - [D4vidDf](https://github.com/D4vidDf/HyperIsland-ToolKit) for the Hyper Island toolkit
 - [RossSihovsk](https://github.com/RossSihovsk/LiveMedia) for the Live Media
 - [realMoai](https://github.com/realMoai/NowbarMeter) & [Mystery00](https://github.com/Mystery00/PixelMeter) for the Network stats
+
+
+---
+
+## F1 Now Bar (LiveBridge fork)
+
+This repository is a fork of LiveBridge by appsfolder (GPL-3.0-or-later, see NOTICE).
+It adds an F1 race replay feed whose notification goes through LiveBridge's converter,
+so one app does both and no developer settings are needed. Needs two normal permissions:
+notifications and notification access. Status: experimental, not yet verified on a device.

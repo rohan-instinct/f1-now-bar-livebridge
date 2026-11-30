@@ -1,0 +1,11 @@
+F1 Now Bar (LiveBridge fork)
+
+This project is a modified version of LiveBridge by appsfolder,
+https://github.com/appsfolder/livebridge , licensed GPL-3.0-or-later.
+It is not the original LiveBridge and is not endorsed by its authors.
+
+Changes: new application id and name, F1 race feed and launcher screen
+(dev.instinct.f1nowbar), a small hook that lets the F1 feed's own
+notification through the converter, new launcher icon.
+
+Race data: OpenF1 (unofficial, free historical tier). Not affiliated with Formula 1.
